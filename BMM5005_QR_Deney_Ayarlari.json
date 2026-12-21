@@ -1,0 +1,119 @@
+{
+  "protocol_version": "1.0",
+  "planned_on": "2026-12-18",
+  "course": "BMM5005",
+  "stage": "pre_experiment",
+  "question_tr": "Koşul sayısı artarken diklik kaybı ile bağıl ayrışım hatası birlikte mi büyür?",
+  "common": {
+    "methods": ["CGS", "MGS", "Householder"],
+    "main_method": "CGS",
+    "dtype": "float64",
+    "unit_roundoff": 1.1102230246251565e-16,
+    "blas_threads": 1,
+    "thin_qr": true,
+    "explicit_Q": true,
+    "column_pivoting": false,
+    "reorthogonalization": false,
+    "same_input_copies": true,
+    "reference_qr_for_validation_only": true,
+    "R_source": "native_algorithm_coefficients",
+    "metrics": {
+      "e_orth": "norm(I-Q.T@Q, fro)",
+      "e_rec": "norm(A-Q@R, fro)/norm(A, fro)"
+    }
+  },
+  "hand_check": {
+    "A": [[3,1,2],[4,3,1],[0,0,2]],
+    "Q_numerator": [[3,-4,0],[4,3,0],[0,0,5]],
+    "Q_denominator": 5,
+    "R": [[5,3,2],[0,1,-1],[0,0,2]],
+    "canonicalize_R_diagonal_positive": true,
+    "record": ["norm_Q_diff_fro", "norm_R_diff_fro", "e_orth", "e_rec"]
+  },
+  "reproduction": {
+    "doi": "10.1016/j.camwa.2005.08.009",
+    "figure": 1,
+    "journal_page": 1072,
+    "source": "https://sparse.tamu.edu/HB/fs_183_6",
+    "matrix_id": 144,
+    "shape": [183,183],
+    "nonzeros_excluding_explicit_zeros": 1000,
+    "approx_condition_number": 1.736781e11,
+    "preserve_input_order": true,
+    "dense": true,
+    "runs_per_method": 1,
+    "prefix_j_inclusive": [1,183],
+    "metric": "norm(I_j-Q[:, :j].T@Q[:, :j], fro)",
+    "paper_methods_to_compare": ["CGS","MGS"],
+    "added_method": "Householder",
+    "reference_j": [100,140,160,180],
+    "reference_reading": "approximate_log_scale_before_looking_at_own_results",
+    "order_of_magnitude_tolerance_decades": 1,
+    "strong_agreement_min_matched_points_per_method": 3,
+    "require_CGS_gt_MGS_at_180": true
+  },
+  "generator": {
+    "rng": "numpy.random.Generator(numpy.random.PCG64(seed))",
+    "base": "one standard_normal((m,n)) draw per seed and shape",
+    "orientation": "U, _, Vt = numpy.linalg.svd(G, full_matrices=False)",
+    "spectrum": "sigma[0]=1; sigma[1:]=1/kappa_target",
+    "construction": "A = (U * sigma) @ Vt",
+    "reuse_U_Vt_within_seed": true,
+    "archive_U_Vt_and_inputs": true,
+    "record_kappa2_via_svd": true,
+    "flag_relative_kappa_mismatch_above": 0.01,
+    "resample_on_mismatch": false
+  },
+  "stress": {
+    "shape": [200,100],
+    "log10_kappa_targets": [1,2,3,4,5,6,7,8,9,10,11,12],
+    "seeds": [500501,500502,500503,500504,500505,500506,500507,500508,500509,500510],
+    "expected_matrices": 120,
+    "expected_factorizations": 360,
+    "primary_metric": "e_orth",
+    "paired_metric": "e_rec",
+    "summary": ["mean","sample_sd","n_success","n_failure","n_separated"],
+    "sd_ddof": 1,
+    "minimum_valid_runs_for_summary": 5,
+    "failure_status": ["zero_pivot_before_normalization","nonfinite","exception"],
+    "retain_failed_rows": true,
+    "exclude_failed_values_from_numeric_summary": true,
+    "zeros": "retain in numeric summaries, annotate separately on log plots, never log zero",
+    "hypotheses": {
+      "H1": {
+        "ols_y": "log10(e_orth)",
+        "ols_x": "log10(kappa_target)",
+        "log10_kappa_window": [2,3,4,5,6],
+        "complete_positive_values_per_seed_required": true,
+        "order": "slope_CGS > slope_MGS > slope_Householder",
+        "minimum_supporting_seeds": 6,
+        "minimum_evaluable_seeds": 6
+      },
+      "H2": {
+        "method": "CGS",
+        "log10_kappa_window": [8,9,10,11,12],
+        "separation": {"e_orth_gte": 1e-6, "e_rec_lte": 1e-12},
+        "minimum_pairs_at_a_single_level": 6,
+        "minimum_evaluable_pairs_per_level": 6,
+        "report_all_methods_and_levels": true
+      }
+    },
+    "main_figure": "two panels with shared kappa targets, three methods per panel, log scales, raw points and arithmetic means, sample SD in table",
+    "raw_columns": ["method","m","n","seed","kappa_target","kappa_measured","kappa_mismatch_flag","e_orth","e_rec","status","message"]
+  },
+  "benchmark": {
+    "shapes": [[200,100],[400,200],[800,400]],
+    "kappa_target": 1000,
+    "seeds": [500601,500602,500603,500604,500605,500606],
+    "order_for_seeds": [["CGS","MGS","Householder"],["CGS","Householder","MGS"],["MGS","CGS","Householder"],["MGS","Householder","CGS"],["Householder","CGS","MGS"],["Householder","MGS","CGS"]],
+    "expected_factorizations_excluding_warmup": 54,
+    "fresh_process_per_measurement": true,
+    "warmup_shape": [20,10],
+    "timing": "perf_counter_ns, factorization including explicit thin Q and R only",
+    "peak_memory": "Windows process PeakWorkingSetSize in bytes after QR before error metrics, including baseline",
+    "record_memory_baseline": true,
+    "record_platform_cpu_ram_blas_versions": true,
+    "report": ["time_ms_mean","time_ms_sample_sd","peak_MiB_mean","peak_MiB_sample_sd","baseline_MiB_mean"]
+  },
+  "references": ["10.1016/j.camwa.2005.08.009","10.1007/s00211-005-0615-4","10.1007/s10543-025-01086-5"]
+}

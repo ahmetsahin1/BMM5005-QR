@@ -1,0 +1,1 @@
+Kod, ölçümler ve grafikler dahildir. Sentetik girdiler tohumlardan üretilir. Ayrıntılar README.md içindedir.
